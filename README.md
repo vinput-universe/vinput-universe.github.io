@@ -1,6 +1,6 @@
-# fcitx5-vinput.github.io
+# vinput-universe.github.io
 
-Starlight-based documentation site for [fcitx5-vinput](https://github.com/fcitx5-vinput/fcitx5-vinput), deployed at https://fcitx5-vinput.github.io/.
+Starlight-based documentation site for [Vinput](https://github.com/vinput-universe/vinput), deployed at https://vinput-universe.github.io/.
 
 ## Commands
 

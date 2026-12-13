@@ -1,6 +1,6 @@
 ---
 title: 快速上手
-description: 安装后快速开始使用 fcitx5-vinput。
+description: 安装后快速在 Fcitx5、IBus 或 Fcitx4 上开始使用 Vinput。
 ---
 
 import guiModels from '~/assets/guide/gui-models.png';
@@ -12,16 +12,17 @@ import guiAsrProviders from '~/assets/guide/gui-asr-providers.png';
 
 ## 快速开始
 
-### 1. 启动守护进程并重启 Fcitx5
+### 1. 启动守护进程
 
 ```bash
 systemctl --user enable --now vinput-daemon.service
-fcitx5 -r
 ```
 
-### 2. 在 Fcitx5 中启用
+### 2. 启用对应的输入法前端
 
-打开 Fcitx5 配置 → 附加组件 → 找到 **Vinput** → 启用。
+- **Fcitx5（`fcitx5-vinput`）**：运行 `fcitx5 -r`，在「Fcitx5 配置 → 附加组件」中确认 **Vinput** 已启用。
+- **IBus（`ibus-vinput`）**：运行 `ibus restart`，在桌面输入源设置（如 GNOME「设置 → 键盘 → 输入源」或 `ibus-setup`）中添加 **Vinput Voice Input**（`vinput`），需要语音输入时切换至该引擎即可。
+- **Fcitx4（`fcitx4-vinput`）**：运行 `fcitx -r`，全局模块 `fcitx-vinput` 会自动加载，无需切换输入法。
 
 ### 3. 安装模型
 

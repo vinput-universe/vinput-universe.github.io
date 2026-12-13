@@ -3,15 +3,15 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
-	site: 'https://fcitx5-vinput.github.io',
+	site: 'https://vinput-universe.github.io',
 	integrations: [
 		starlight({
-			title: 'fcitx5-vinput',
+			title: 'Vinput',
 			logo: {
 				src: './public/favicon.svg',
 			},
 			description:
-				'Voice input for Fcitx5 with local and cloud ASR, LLM rewriting, and cross-distro installation.',
+				'Voice input for Linux desktops (Fcitx5, Fcitx4, IBus) with local and cloud ASR, LLM rewriting, and cross-distro installation.',
 			favicon: '/favicon.svg',
 			defaultLocale: 'root',
 			locales: {
@@ -28,12 +28,12 @@ export default defineConfig({
 				{
 					icon: 'github',
 					label: 'GitHub',
-					href: 'https://github.com/fcitx5-vinput/fcitx5-vinput',
+					href: 'https://github.com/vinput-universe/vinput',
 				},
 			],
 			editLink: {
 				baseUrl:
-					'https://github.com/fcitx5-vinput/fcitx5-vinput.github.io/edit/main/',
+					'https://github.com/vinput-universe/vinput-universe.github.io/edit/main/',
 			},
 			components: {
 				SiteTitle: './src/components/SiteTitle.astro',
@@ -57,7 +57,7 @@ export default defineConfig({
 					tag: 'meta',
 					attrs: {
 						property: 'og:site_name',
-						content: 'fcitx5-vinput',
+						content: 'Vinput',
 					},
 				},
 				{
@@ -73,12 +73,12 @@ export default defineConfig({
 					content: JSON.stringify({
 						'@context': 'https://schema.org',
 						'@type': 'SoftwareApplication',
-						name: 'fcitx5-vinput',
+						name: 'Vinput',
 						description:
-							'Voice input for Fcitx5 with local and cloud ASR, LLM rewriting, and cross-distro installation.',
+							'Voice input for Linux desktops (Fcitx5, Fcitx4, IBus) with local and cloud ASR, LLM rewriting, and cross-distro installation.',
 						applicationCategory: 'UtilitiesApplication',
 						operatingSystem: 'Linux',
-						url: 'https://fcitx5-vinput.github.io/',
+						url: 'https://vinput-universe.github.io/',
 					}),
 				},
 				{

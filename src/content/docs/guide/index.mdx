@@ -1,6 +1,6 @@
 ---
 title: Quick Start
-description: Get up and running with fcitx5-vinput after installation.
+description: Get up and running with Vinput on Fcitx5, IBus, or Fcitx4.
 ---
 
 import guiModels from '~/assets/guide/gui-models.png';
@@ -12,16 +12,17 @@ import guiAsrProviders from '~/assets/guide/gui-asr-providers.png';
 
 ## Quick start
 
-### 1. Start the daemon and reload Fcitx5
+### 1. Start the daemon
 
 ```bash
 systemctl --user enable --now vinput-daemon.service
-fcitx5 -r
 ```
 
-### 2. Enable in Fcitx5
+### 2. Enable your input method frontend
 
-Open Fcitx5 Configuration → Addons → Find **Vinput** → Enable.
+- **Fcitx5 (`fcitx5-vinput`)**: Run `fcitx5 -r`, then verify **Vinput** is enabled in *Fcitx5 Configuration → Addons*.
+- **IBus (`ibus-vinput`)**: Run `ibus restart`, then add **Vinput Voice Input** (`vinput`) in your desktop input sources (e.g. *GNOME Settings → Keyboard → Input Sources*, or `ibus-setup`) and switch to it when dictating.
+- **Fcitx4 (`fcitx4-vinput`)**: Run `fcitx -r`. The global `fcitx-vinput` module activates automatically across all Fcitx4 input methods.
 
 ### 3. Install a model
 

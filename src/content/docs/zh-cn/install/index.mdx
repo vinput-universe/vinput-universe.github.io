@@ -1,28 +1,38 @@
 ---
 title: 安装
-description: 在 Linux 上安装 fcitx5-vinput。
+description: 在 Linux 上为 Fcitx5、IBus 或 Fcitx4 安装 Vinput。
 ---
 
 import ReleaseDownloads from '~/components/ReleaseDownloads.astro';
+
+Vinput 3.0 按输入法框架直接发行**自包含单包**，只需安装与你桌面匹配的 **1 个包** 即可：
+
+| 包名 | 适用输入法 | 版本变体 |
+|------|------------|----------|
+| `fcitx5-vinput` / `fcitx5-vinput-lite` | Fcitx5 | 完整版（带本地 `sherpa-onnx` 离线推理）/ Lite 版（纯云端 ASR + LLM） |
+| `ibus-vinput` / `ibus-vinput-lite` | IBus | 完整版 / Lite 版 |
+| `fcitx4-vinput` / `fcitx4-vinput-lite` | Fcitx4 | 完整版 / Lite 版（Debian 11 / 银河麒麟 V10 / 统信 UOS V20） |
 
 ## 仓库安装
 
 ### Arch Linux（[archlinuxcn](https://www.archlinuxcn.org/archlinux-cn-repo-and-mirror/) / AUR）
 
-如果已启用 [archlinuxcn](https://www.archlinuxcn.org/archlinux-cn-repo-and-mirror/) 仓库，可以直接安装仓库构建包：
+如果已启用 [archlinuxcn](https://www.archlinuxcn.org/archlinux-cn-repo-and-mirror/) 仓库：
 
 ```bash
 sudo pacman -S fcitx5-vinput
 ```
 
-也可以使用 AUR 二进制包：
+AUR 同时提供 Fcitx5 与 IBus 二进制包：
 
 ```bash
-# 完整版（带本地 sherpa-onnx 离线推理）
+# Fcitx5（完整版或 Lite 版）：
 yay -S fcitx5-vinput-bin
-
-# 极简 Lite 版（纯云端 ASR + LLM，零本地 ONNX 运行时）
 yay -S fcitx5-vinput-lite-bin
+
+# IBus（完整版或 Lite 版）：
+yay -S ibus-vinput-bin
+yay -S ibus-vinput-lite-bin
 ```
 
 ### Fedora (COPR)
@@ -30,11 +40,13 @@ yay -S fcitx5-vinput-lite-bin
 ```bash
 sudo dnf copr enable xifan/fcitx5-vinput-bin
 
-# 完整版（带本地 sherpa-onnx 离线推理）
+# Fcitx5（完整版或 Lite 版）：
 sudo dnf install fcitx5-vinput
-
-# 极简 Lite 版（纯云端 ASR + LLM，无本地 ONNX 运行时）
 sudo dnf install fcitx5-vinput-lite
+
+# IBus（完整版或 Lite 版）：
+sudo dnf install ibus-vinput
+sudo dnf install ibus-vinput-lite
 ```
 
 ### Ubuntu 24.04 (PPA)
@@ -43,20 +55,22 @@ sudo dnf install fcitx5-vinput-lite
 sudo add-apt-repository ppa:xifan233/ppa
 sudo apt update
 
-# 完整版（带本地 sherpa-onnx 离线推理）
+# Fcitx5（完整版或 Lite 版）：
 sudo apt install fcitx5-vinput
-
-# 极简 Lite 版（纯云端 ASR + LLM，无本地 ONNX 运行时）
 sudo apt install fcitx5-vinput-lite
+
+# IBus（完整版或 Lite 版）：
+sudo apt install ibus-vinput
+sudo apt install ibus-vinput-lite
 ```
 
 ### Nix (flake)
 
-支持 `x86_64-linux` 和 `aarch64-linux`。可通过 [Cachix](https://fcitx5-vinput.cachix.org) 获取二进制缓存，构建 flake 时会自动使用预编译产物。
+支持 `x86_64-linux` 和 `aarch64-linux`，可通过 [Cachix](https://fcitx5-vinput.cachix.org) 获取二进制缓存。Flake 不设默认包，请按输入法显式选择 `fcitx5-vinput`、`fcitx5-vinput-lite`、`ibus-vinput` 或 `ibus-vinput-lite`。
 
 #### Home Manager 示例
 
-将 `fcitx5-vinput` 添加为 flake input：
+将 `vinput` 添加为 flake input：
 
 ```nix
 {
@@ -67,12 +81,12 @@ sudo apt install fcitx5-vinput-lite
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
-    fcitx5-vinput = {
-      url = "github:fcitx5-vinput/fcitx5-vinput";
+    vinput = {
+      url = "github:vinput-universe/vinput";
     };
   };
 
-  # 信任 fcitx5-vinput 的二进制缓存
+  # 信任 Vinput 的二进制缓存
   nixConfig = {
     extra-substituters = [ "https://fcitx5-vinput.cachix.org" ];
     extra-trusted-public-keys = [ "fcitx5-vinput.cachix.org-1:XpX3AA6+dDIX4qJhb1QM7sbTwX6/qSlGvW8Z5NK6XdU=" ];
@@ -82,7 +96,6 @@ sudo apt install fcitx5-vinput-lite
     {
       self,
       nixpkgs,
-      nixos-hardware,
       home-manager,
       ...
     }@inputs:
@@ -91,46 +104,38 @@ sudo apt install fcitx5-vinput-lite
       pkgs = import nixpkgs {
         inherit system;
       };
-      homeManagerConfiguration = home-manager.lib.homeManagerConfiguration;
     in
     {
-      homeConfigurations = {
-        "kakapt@krypton" = homeManagerConfiguration {
-          inherit pkgs;
-          modules = [ ./your_home_module.nix ];
-          extraSpecialArgs = inputs;
-        };
+      homeConfigurations."user@host" = home-manager.lib.homeManagerConfiguration {
+        inherit pkgs;
+        modules = [ ./your_home_module.nix ];
+        extraSpecialArgs = { inherit inputs; };
       };
     };
 }
 ```
 
-然后在 Fcitx5 addon wrapper 中引入 `fcitx5-vinput`：
+然后引入所需前端包（`fcitx5-vinput` 或 `ibus-vinput`）：
 
 ```nix
-{ pkgs, ... }@inputs:
+{ pkgs, inputs, ... }:
 let
-  # 完整版（默认）：
-  fcitx5-vinput = inputs.fcitx5-vinput.packages."${pkgs.stdenv.hostPlatform.system}".default;
-  # 或者极简 Lite 版（纯云端 ASR + LLM，零 ONNX 运行时依赖）：
-  # fcitx5-vinput = inputs.fcitx5-vinput.packages."${pkgs.stdenv.hostPlatform.system}".fcitx5-vinput-lite;
+  # 按需选择：fcitx5-vinput、fcitx5-vinput-lite、ibus-vinput 或 ibus-vinput-lite
+  vinputPkg = inputs.vinput.packages.${pkgs.stdenv.hostPlatform.system}.fcitx5-vinput;
 in
 {
-  home.packages = [
-    fcitx5-vinput
-  ];
+  home.packages = [ vinputPkg ];
 
+  # Fcitx5 示例：
   i18n.inputMethod = {
     enable = true;
     type = "fcitx5";
-    fcitx5.addons = with pkgs; [
-      fcitx5-vinput
-    ];
+    fcitx5.addons = [ vinputPkg ];
   };
 }
 ```
 
-### Flatpak
+### Flatpak（Fcitx5 沙箱扩展）
 
 ```bash
 flatpak remote-add --if-not-exists xifan https://xifan2333.github.io/flatpak-auto/xifan.flatpakrepo
@@ -145,7 +150,7 @@ flatpak install https://xifan2333.github.io/flatpak-auto/refs/org.fcitx.Fcitx5.A
 安装后需要授予额外权限并重启 Fcitx5：
 
 ```bash
-flatpak override --user --filesystem=xdg-run/pipewire-0 org.fcitx.Fcitx5
+flatpak override --user --socket=pulseaudio org.fcitx.Fcitx5
 flatpak override --user --filesystem=xdg-config/systemd:create org.fcitx.Fcitx5
 flatpak override --user --filesystem=xdg-cache org.fcitx.Fcitx5
 flatpak kill org.fcitx.Fcitx5
@@ -153,48 +158,39 @@ flatpak kill org.fcitx.Fcitx5
 
 ## 本地安装
 
-下载对应发行版的安装包，直接安装。支持**完整版**（带离线 sherpa-onnx 运行时）与 **Lite 极简版**（纯云端 ASR + LLM）。
+下载对应发行版和输入法的单个安装包即可。支持**完整版**（带离线 `sherpa-onnx` 运行时）与 **Lite 极简版**（纯云端 ASR + LLM）。
 
 <ReleaseDownloads lang="zh-cn" />
 
 下载后安装：
 
-- **`.deb`**：`sudo dpkg -i <文件>.deb && sudo apt-get install -f`
-- **`.rpm`**：`sudo dnf install <文件>.rpm`
+- **`.deb`**：`sudo apt install ./<文件>.deb`
+- **`.rpm`（Fedora）**：`sudo dnf install ./<文件>.rpm`
+- **`.rpm`（openSUSE）**：`sudo zypper install ./<文件>.rpm`
 - **`.pkg.tar.zst`**：`sudo pacman -U <文件>.pkg.tar.zst`
 - **`.flatpak`**：`flatpak install <文件>.flatpak`
-- **`.tar.gz`**：解压并按照内置说明运行安装
+- **`.tar.gz`**：解压后将目录内容复制到 `/usr`
 
 ## 源码构建
 
-**依赖：** cmake、fcitx5、pipewire、Qt6
-
-### 完整版（带本地 sherpa-onnx 离线推理引擎）
+**依赖：** `cmake`、`libpulse`（`PulseAudio` 或 `pipewire-pulse`）、`libcurl`、`libarchive`、`libsystemd`、`Qt 5 (>= 5.12)` 或 `Qt 6`，以及对应输入法开发包（`fcitx5 >= 5.0.5`、`fcitx` 或 `ibus`）。
 
 ```bash
+# 完整版（同时构建 Fcitx5 + IBus 前端）：
 sudo bash scripts/build-sherpa-onnx.sh
-cmake --preset release-clang-mold
+cmake --preset release-clang-mold \
+  -DVINPUT_BUILD_FCITX5_ADDON=ON \
+  -DVINPUT_BUILD_IBUS_FRONTEND=ON
+cmake --build --preset release-clang-mold
+sudo cmake --install build
+
+# 极简 Lite 版（仅构建 IBus 前端，零 sherpa-onnx 依赖）：
+cmake --preset release-clang-mold \
+  -DVINPUT_ENABLE_LOCAL_ASR=OFF \
+  -DVINPUT_BUILD_FCITX5_ADDON=OFF \
+  -DVINPUT_BUILD_IBUS_FRONTEND=ON
 cmake --build --preset release-clang-mold
 sudo cmake --install build
 ```
 
-也可以用 `mise`：
-
-```bash
-mise run sherpa
-mise run configure
-mise run build
-sudo mise run install
-```
-
-第一步会下载本地构建和发布打包所需的预编译 sherpa-onnx 运行时。运行时库随安装产物一起捆绑，不需要单独安装系统包依赖。
-
-### 极简 Lite 版（纯云端 ASR + LLM，零 sherpa-onnx 依赖）
-
-```bash
-cmake --preset release-clang-mold -DVINPUT_ENABLE_LOCAL_ASR=OFF
-cmake --build --preset release-clang-mold
-sudo cmake --install build
-```
-
-源码构建默认使用 Fcitx5 系统前缀（`/usr`），插件会安装到 Fcitx5 扫描的目录下。
+如需构建 Fcitx4 前端，加上 `-DVINPUT_BUILD_FCITX4_ADDON=ON`。源码构建默认安装到 `/usr`，确保各输入法框架可自动扫描发现插件。

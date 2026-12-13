@@ -15,13 +15,13 @@ class ReleaseDownloads extends HTMLElement {
     const zh = this.dataset.lang === 'zh-cn';
     try {
       const res = await fetch(
-        'https://api.github.com/repos/fcitx5-vinput/fcitx5-vinput/releases/latest',
+        'https://api.github.com/repos/vinput-universe/vinput/releases/latest',
       );
       if (!res.ok) throw new Error();
       const release = await res.json();
       this.render(release, zh);
     } catch {
-      const url = 'https://github.com/fcitx5-vinput/fcitx5-vinput/releases';
+      const url = 'https://github.com/vinput-universe/vinput/releases';
       this.innerHTML = zh
         ? `<p>加载失败，请<a href="${url}">前往 GitHub Releases</a></p>`
         : `<p>Failed to load. <a href="${url}">View releases on GitHub</a></p>`;
@@ -37,7 +37,7 @@ class ReleaseDownloads extends HTMLElement {
       .map((a) => ({ name: a.name, url: a.browser_download_url, label: labelFor(a.name, zh) }))
       .filter((a): a is { name: string; url: string; label: string } => a.label != null);
 
-    const order = ['Arch', 'Ubuntu', 'Debian', 'Fedora', 'RPM', 'Flatpak', 'Generic', '通用', 'Source', '源', '源代'];
+    const order = ['Arch', 'Ubuntu', 'Debian 12', 'Debian 11', 'Fedora', 'openSUSE', 'RPM', 'Flatpak', 'Generic', '通用', 'Source', '源'];
     assets.sort((a, b) => {
       const ai = order.findIndex((o) => a.label.startsWith(o));
       const bi = order.findIndex((o) => b.label.startsWith(o));
@@ -62,16 +62,27 @@ class ReleaseDownloads extends HTMLElement {
   }
 }
 
-function labelFor(name: string, zh: boolean): string | null {
-  const isLite = name.includes('lite') || name.includes('-lite');
-  const suffix = isLite ? (zh ? '（Lite 极简版）' : ' (Lite)') : '';
+function frontendTag(name: string): string {
+  if (name.startsWith('fcitx5-')) return ' · Fcitx5';
+  if (name.startsWith('fcitx4-')) return ' · Fcitx4';
+  if (name.startsWith('ibus-')) return ' · IBus';
+  return '';
+}
 
-  if (name.endsWith('.pkg.tar.zst')) return `Arch Linux${suffix}`;
-  if (/ubuntu.*\.deb$/.test(name)) return `Ubuntu 24.04${suffix}`;
-  if (/debian.*\.deb$/.test(name)) return `Debian 12${suffix}`;
-  if (/\.fc\d+\..*\.rpm$/.test(name)) return `Fedora${suffix}`;
-  if (/\.rpm$/.test(name)) return zh ? `RPM（通用${isLite ? ' Lite' : ''}）` : `RPM (generic${isLite ? ' Lite' : ''})`;
-  if (name.endsWith('.flatpak')) return `Flatpak${suffix}`;
+function labelFor(name: string, zh: boolean): string | null {
+  const isLite = name.includes('lite');
+  const suffix = isLite ? (zh ? '（Lite 极简版）' : ' (Lite)') : '';
+  const fe = frontendTag(name);
+
+  if (name.endsWith('.pkg.tar.zst')) return `Arch Linux${fe}${suffix}`;
+  if (/ubuntu24\.04.*\.deb$/.test(name)) return `Ubuntu 24.04${fe}${suffix}`;
+  if (/debian12.*\.deb$/.test(name)) return `Debian 12${fe}${suffix}`;
+  if (/debian11.*\.deb$/.test(name)) return `Debian 11${fe}${suffix}`;
+  if (/\.deb$/.test(name)) return `Debian/Ubuntu${fe}${suffix}`;
+  if (/\.fc\d+\..*\.rpm$/.test(name)) return `Fedora${fe}${suffix}`;
+  if (/lp156|suse/i.test(name) && name.endsWith('.rpm')) return `openSUSE Leap${fe}${suffix}`;
+  if (/\.rpm$/.test(name)) return `openSUSE / RPM${fe}${suffix}`;
+  if (name.endsWith('.flatpak')) return `Flatpak · Fcitx5${suffix}`;
   if (/bundled\.tar\.gz$/.test(name)) return zh ? '通用 Linux（捆绑完整版）' : 'Generic Linux (bundled)';
   if (isLite && name.endsWith('.tar.gz')) return zh ? '通用 Linux（Lite 极简版）' : 'Generic Linux (Lite)';
   if (name.endsWith('.tar.gz')) return zh ? '源代码' : 'Source code';

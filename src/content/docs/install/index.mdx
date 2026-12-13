@@ -1,28 +1,38 @@
 ---
 title: Install
-description: Install fcitx5-vinput on Linux.
+description: Install Vinput for Fcitx5, IBus, or Fcitx4 on Linux.
 ---
 
 import ReleaseDownloads from '~/components/ReleaseDownloads.astro';
+
+Vinput 3.0 publishes **self-contained single packages** per input method framework — just install the one matching your desktop:
+
+| Package | Input Method | Variants |
+|---------|--------------|----------|
+| `fcitx5-vinput` / `fcitx5-vinput-lite` | Fcitx5 | Full (local `sherpa-onnx` ASR) / Lite (cloud ASR + LLM only) |
+| `ibus-vinput` / `ibus-vinput-lite` | IBus | Full / Lite |
+| `fcitx4-vinput` / `fcitx4-vinput-lite` | Fcitx4 | Full / Lite (Debian 11 / Kylin V10 / UOS V20) |
 
 ## Repository install
 
 ### Arch Linux ([archlinuxcn](https://www.archlinuxcn.org/archlinux-cn-repo-and-mirror/) / AUR)
 
-If you use the [archlinuxcn](https://www.archlinuxcn.org/archlinux-cn-repo-and-mirror/) repository, install the repo-built package:
+If you use the [archlinuxcn](https://www.archlinuxcn.org/archlinux-cn-repo-and-mirror/) repository:
 
 ```bash
 sudo pacman -S fcitx5-vinput
 ```
 
-The AUR binary packages are also available:
+AUR binary packages are available for both Fcitx5 and IBus:
 
 ```bash
-# Full version (with local sherpa-onnx runtime)
+# Fcitx5 (Full or Lite):
 yay -S fcitx5-vinput-bin
-
-# Lite version (cloud-only, zero local ONNX runtime)
 yay -S fcitx5-vinput-lite-bin
+
+# IBus (Full or Lite):
+yay -S ibus-vinput-bin
+yay -S ibus-vinput-lite-bin
 ```
 
 ### Fedora (COPR)
@@ -30,11 +40,13 @@ yay -S fcitx5-vinput-lite-bin
 ```bash
 sudo dnf copr enable xifan/fcitx5-vinput-bin
 
-# Full version (with local sherpa-onnx runtime)
+# Fcitx5 (Full or Lite):
 sudo dnf install fcitx5-vinput
-
-# Lite version (cloud-only, zero local ONNX runtime)
 sudo dnf install fcitx5-vinput-lite
+
+# IBus (Full or Lite):
+sudo dnf install ibus-vinput
+sudo dnf install ibus-vinput-lite
 ```
 
 ### Ubuntu 24.04 (PPA)
@@ -43,20 +55,22 @@ sudo dnf install fcitx5-vinput-lite
 sudo add-apt-repository ppa:xifan233/ppa
 sudo apt update
 
-# Full version (with local sherpa-onnx runtime)
+# Fcitx5 (Full or Lite):
 sudo apt install fcitx5-vinput
-
-# Lite version (cloud-only, zero local ONNX runtime)
 sudo apt install fcitx5-vinput-lite
+
+# IBus (Full or Lite):
+sudo apt install ibus-vinput
+sudo apt install ibus-vinput-lite
 ```
 
 ### Nix (flake)
 
-Supports `x86_64-linux` and `aarch64-linux`. Binary cache is available via [Cachix](https://fcitx5-vinput.cachix.org) — pre-built binaries are used automatically when building the flake.
+Supports `x86_64-linux` and `aarch64-linux`. Binary cache is available via [Cachix](https://fcitx5-vinput.cachix.org). There is no opinionated `default` package — pick `fcitx5-vinput`, `fcitx5-vinput-lite`, `ibus-vinput`, or `ibus-vinput-lite`.
 
 #### Home Manager example
 
-Add `fcitx5-vinput` as a flake input:
+Add `vinput` as a flake input:
 
 ```nix
 {
@@ -67,12 +81,12 @@ Add `fcitx5-vinput` as a flake input:
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
-    fcitx5-vinput = {
-      url = "github:fcitx5-vinput/fcitx5-vinput";
+    vinput = {
+      url = "github:vinput-universe/vinput";
     };
   };
 
-  # Trust the fcitx5-vinput binary cache so nix uses pre-built binaries
+  # Trust the Vinput binary cache so nix uses pre-built binaries
   nixConfig = {
     extra-substituters = [ "https://fcitx5-vinput.cachix.org" ];
     extra-trusted-public-keys = [ "fcitx5-vinput.cachix.org-1:XpX3AA6+dDIX4qJhb1QM7sbTwX6/qSlGvW8Z5NK6XdU=" ];
@@ -82,7 +96,6 @@ Add `fcitx5-vinput` as a flake input:
     {
       self,
       nixpkgs,
-      nixos-hardware,
       home-manager,
       ...
     }@inputs:
@@ -91,46 +104,38 @@ Add `fcitx5-vinput` as a flake input:
       pkgs = import nixpkgs {
         inherit system;
       };
-      homeManagerConfiguration = home-manager.lib.homeManagerConfiguration;
     in
     {
-      homeConfigurations = {
-        "kakapt@krypton" = homeManagerConfiguration {
-          inherit pkgs;
-          modules = [ ./your_home_module.nix ];
-          extraSpecialArgs = inputs;
-        };
+      homeConfigurations."user@host" = home-manager.lib.homeManagerConfiguration {
+        inherit pkgs;
+        modules = [ ./your_home_module.nix ];
+        extraSpecialArgs = { inherit inputs; };
       };
     };
 }
 ```
 
-Then put `fcitx5-vinput` into your Fcitx5 addon wrapper:
+Then wire your chosen frontend (`fcitx5-vinput` or `ibus-vinput`):
 
 ```nix
-{ pkgs, ... }@inputs:
+{ pkgs, inputs, ... }:
 let
-  # Full version (default):
-  fcitx5-vinput = inputs.fcitx5-vinput.packages."${pkgs.stdenv.hostPlatform.system}".default;
-  # Or Lite version (pure cloud ASR + LLM, zero ONNX runtime):
-  # fcitx5-vinput = inputs.fcitx5-vinput.packages."${pkgs.stdenv.hostPlatform.system}".fcitx5-vinput-lite;
+  # Choose one: fcitx5-vinput, fcitx5-vinput-lite, ibus-vinput, or ibus-vinput-lite
+  vinputPkg = inputs.vinput.packages.${pkgs.stdenv.hostPlatform.system}.fcitx5-vinput;
 in
 {
-  home.packages = [
-    fcitx5-vinput
-  ];
+  home.packages = [ vinputPkg ];
 
+  # Fcitx5 example:
   i18n.inputMethod = {
     enable = true;
     type = "fcitx5";
-    fcitx5.addons = with pkgs; [
-      fcitx5-vinput
-    ];
+    fcitx5.addons = [ vinputPkg ];
   };
 }
 ```
 
-### Flatpak
+### Flatpak (Fcitx5 sandboxed addon)
 
 ```bash
 flatpak remote-add --if-not-exists xifan https://xifan2333.github.io/flatpak-auto/xifan.flatpakrepo
@@ -145,7 +150,7 @@ flatpak install https://xifan2333.github.io/flatpak-auto/refs/org.fcitx.Fcitx5.A
 After installation, grant additional permissions and restart Fcitx5:
 
 ```bash
-flatpak override --user --filesystem=xdg-run/pipewire-0 org.fcitx.Fcitx5
+flatpak override --user --socket=pulseaudio org.fcitx.Fcitx5
 flatpak override --user --filesystem=xdg-config/systemd:create org.fcitx.Fcitx5
 flatpak override --user --filesystem=xdg-cache org.fcitx.Fcitx5
 flatpak kill org.fcitx.Fcitx5
@@ -153,48 +158,39 @@ flatpak kill org.fcitx.Fcitx5
 
 ## Local install
 
-Download the package for your distribution and install it directly. Both **Full** (with local offline sherpa-onnx runtime) and **Lite** (cloud ASR + LLM only) packages are provided.
+Download the single package for your distribution and input method. Both **Full** (with local offline `sherpa-onnx` runtime) and **Lite** (cloud ASR + LLM only) packages are provided.
 
 <ReleaseDownloads lang="en" />
 
 After downloading:
 
-- **`.deb`**: `sudo dpkg -i <file>.deb && sudo apt-get install -f`
-- **`.rpm`**: `sudo dnf install <file>.rpm`
+- **`.deb`**: `sudo apt install ./<file>.deb`
+- **`.rpm`** (Fedora): `sudo dnf install ./<file>.rpm`
+- **`.rpm`** (openSUSE): `sudo zypper install ./<file>.rpm`
 - **`.pkg.tar.zst`**: `sudo pacman -U <file>.pkg.tar.zst`
 - **`.flatpak`**: `flatpak install <file>.flatpak`
-- **`.tar.gz`**: Extract and follow bundled install instructions
+- **`.tar.gz`**: Extract and copy files under `/usr`
 
 ## Build from source
 
-**Dependencies:** cmake, fcitx5, pipewire, Qt6
-
-### Full version (with local sherpa-onnx runtime)
+**Dependencies:** `cmake`, `libpulse` (`PulseAudio` or `pipewire-pulse`), `libcurl`, `libarchive`, `libsystemd`, `Qt 5 (>= 5.12)` or `Qt 6`, plus your chosen input method dev package (`fcitx5 >= 5.0.5`, `fcitx`, or `ibus`).
 
 ```bash
+# Full version with Fcitx5 + IBus:
 sudo bash scripts/build-sherpa-onnx.sh
-cmake --preset release-clang-mold
+cmake --preset release-clang-mold \
+  -DVINPUT_BUILD_FCITX5_ADDON=ON \
+  -DVINPUT_BUILD_IBUS_FRONTEND=ON
+cmake --build --preset release-clang-mold
+sudo cmake --install build
+
+# Lite version with IBus only (zero sherpa-onnx dependency):
+cmake --preset release-clang-mold \
+  -DVINPUT_ENABLE_LOCAL_ASR=OFF \
+  -DVINPUT_BUILD_FCITX5_ADDON=OFF \
+  -DVINPUT_BUILD_IBUS_FRONTEND=ON
 cmake --build --preset release-clang-mold
 sudo cmake --install build
 ```
 
-Or use `mise`:
-
-```bash
-mise run sherpa
-mise run configure
-mise run build
-sudo mise run install
-```
-
-The first step downloads the pre-built sherpa-onnx runtime used by local builds and release packaging. Runtime libraries are bundled with the installed artifacts instead of being declared as a separate system package dependency.
-
-### Lite version (pure cloud ASR + LLM, zero sherpa-onnx dependency)
-
-```bash
-cmake --preset release-clang-mold -DVINPUT_ENABLE_LOCAL_ASR=OFF
-cmake --build --preset release-clang-mold
-sudo cmake --install build
-```
-
-Source builds default to the Fcitx5 system prefix (`/usr`) so the addon is installed under the directories Fcitx5 scans.
+For Fcitx4, pass `-DVINPUT_BUILD_FCITX4_ADDON=ON`. Source builds default to `/usr` so desktop input method frameworks discover the installed frontend automatically.
